@@ -1,0 +1,431 @@
+\documentclass[12pt, a4paper]{article}
+
+% ====== Packages ======
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{float}
+
+\geometry{margin=2.5cm}
+
+% ====== En-tête ======
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{TkLearn Studio — Guide Utilisateur}}
+\fancyhead[R]{\textit{Prototypage Digital}}
+\fancyfoot[C]{\thepage}
+
+% ====== Page de titre ======
+\title{
+    \vspace{-1cm}
+    \textbf{Guide Utilisateur} \\
+    \Large TkLearn Studio \\
+    \large Environnement d'apprentissage interactif pour Tkinter
+}
+\author{
+    Taha El Younsi \\
+    \small Module : Prototypage Digital \\
+    \small Pr. Brahim BAKKAS
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\newpage
+\tableofcontents
+\newpage
+
+% =========================================================================
+\section{Présentation de TkLearn Studio}
+% =========================================================================
+
+\textbf{TkLearn Studio} est votre outil pour apprendre Tkinter de manière interactive. Il vous permet d'écrire du code Python, de voir le résultat immédiatement, et de corriger vos erreurs sans quitter l'application.
+
+\begin{tcolorbox}[colback=blue!5, colframe=blue!50, title=En résumé]
+\begin{enumerate}
+    \item Vous \textbf{écrivez} du code Tkinter à gauche
+    \item Vous \textbf{exécutez} avec le bouton Lancer ou la touche F5
+    \item Le \textbf{rendu visuel} apparaît à droite
+    \item Les \textbf{erreurs} s'affichent en bas dans la console
+\end{enumerate}
+\end{tcolorbox}
+
+% =========================================================================
+\section{Lancement de l'Application}
+% =========================================================================
+
+Pour démarrer TkLearn Studio, ouvrez un terminal et exécutez :
+
+\begin{tcolorbox}[colback=gray!5, colframe=gray!50]
+\texttt{python3 tklearn\_studio/main.py}
+\end{tcolorbox}
+
+\begin{tcolorbox}[colback=green!5, colframe=green!50, title=Aucune installation requise]
+L'application utilise uniquement la bibliothèque standard Python. Aucune dépendance externe n'est nécessaire.
+\end{tcolorbox}
+
+% =========================================================================
+\section{Découverte de l'Interface}
+% =========================================================================
+
+L'interface est divisée en quatre zones principales :
+
+\begin{figure}[H]
+\centering
+% ======== REMPLACEZ PAR VOTRE CAPTURE D'ÉCRAN ========
+\fbox{\parbox{0.85\textwidth}{\centering\vspace{3cm}
+\textit{Insérez ici une capture d'écran de l'interface complète}\\
+\texttt{screenshots/interface\_complete.png}
+\vspace{3cm}}}
+% Pour utiliser une vraie image, décommentez la ligne suivante :
+% \includegraphics[width=0.85\textwidth]{screenshots/interface_complete.png}
+\caption{Vue d'ensemble de l'interface TkLearn Studio}
+\end{figure}
+
+\subsection{La Barre d'Outils}
+
+La barre d'outils en haut contient les boutons d'action rapide :
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Bouton} & \textbf{Action} & \textbf{Raccourci} \\
+\midrule
+\textbf{Lancer (F5)} & Ex\'{e}cute le code dans la zone de pr\'{e}visualisation & \texttt{F5} \\
+\textbf{Effacer} & Vide l'\'{e}diteur, la pr\'{e}visualisation et la console & --- \\
+\textbf{Sauvegarder} & Enregistre le code dans un fichier \texttt{.py} & \texttt{Ctrl+S} \\
+\textbf{Le\c{c}ons} & Affiche un menu popup pour charger une le\c{c}on & --- \\
+\textbf{Expliquer IA} & Demande \`{a} l'IA d'expliquer le code actuel & --- \\
+\textbf{Corriger IA} & Envoie le code + l'erreur \`{a} l'IA pour correction & --- \\
+\textbf{G\'{e}n\'{e}rer IA} & Demande \`{a} l'IA de g\'{e}n\'{e}rer du code Tkinter & --- \\
+\textbf{Th\`{e}me} & Bascule entre th\`{e}me sombre et clair & --- \\
+\bottomrule
+\end{tabular}
+\caption{Boutons de la barre d'outils}
+\end{table}
+
+\subsection{L'Éditeur de Code (gauche)}
+
+C'est la zone où vous tapez votre code Python/Tkinter. Elle inclut :
+
+\begin{itemize}
+    \item Des \textbf{numéros de ligne} sur la gauche
+    \item La \textbf{coloration syntaxique} automatique (mots-clés en bleu, chaînes en orange, commentaires en vert)
+    \item Le support \textbf{Annuler / Rétablir} (Ctrl+Z / Ctrl+Y)
+\end{itemize}
+
+\subsection{La Zone de Prévisualisation (droite)}
+
+C'est ici que votre code prend vie ! Quand vous cliquez sur \textbf{Lancer}, les widgets Tkinter que vous avez créés apparaissent dans cette zone.
+
+\subsection{La Console (bas)}
+
+La console affiche :
+\begin{itemize}
+    \item Les messages de \textcolor{green}{\textbf{succès}} en vert
+    \item Les \textcolor{red}{\textbf{erreurs}} en rouge avec le traceback complet
+    \item Les messages \textcolor{blue}{\textbf{informatifs}} en bleu (sorties \texttt{print()}, statuts IA)
+\end{itemize}
+
+\subsection{La Barre de Statut (tout en bas)}
+
+Affiche en temps réel votre position dans l'éditeur : \texttt{Ligne: X | Col: Y | Prêt}.
+
+% =========================================================================
+\section{Votre Premier Code}
+% =========================================================================
+
+\subsection{Écrire et exécuter}
+
+\begin{enumerate}
+    \item Tapez le code suivant dans l'éditeur :
+\end{enumerate}
+
+\begin{tcolorbox}[colback=gray!5, colframe=gray!50]
+\begin{verbatim}
+lbl = tk.Label(root, text="Bonjour Tkinter !", 
+               font=("Arial", 16), bg="lightblue")
+lbl.pack(pady=20)
+
+btn = tk.Button(root, text="Cliquer")
+btn.pack()
+\end{verbatim}
+\end{tcolorbox}
+
+\begin{enumerate}[resume]
+    \item Appuyez sur \textbf{F5} ou cliquez sur \textbf{Lancer}
+    \item Observez le résultat dans la zone de prévisualisation à droite
+    \item Vérifiez la console en bas : \textcolor{green}{\texttt{Exécution terminée avec succès.}}
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+% ======== REMPLACEZ PAR VOTRE CAPTURE D'ÉCRAN ========
+\fbox{\parbox{0.85\textwidth}{\centering\vspace{3cm}
+\textit{Insérez ici une capture de l'exécution du premier code}\\
+\texttt{screenshots/premier\_code.png}
+\vspace{3cm}}}
+% \includegraphics[width=0.85\textwidth]{screenshots/premier_code.png}
+\caption{Résultat de l'exécution du premier code}
+\end{figure}
+
+\subsection{Gérer les erreurs}
+
+Si vous faites une erreur de syntaxe, l'application ne plantera \textbf{pas}. L'erreur sera affichée proprement dans la console en rouge.
+
+Essayez par exemple :
+\begin{tcolorbox}[colback=gray!5, colframe=gray!50]
+\begin{verbatim}
+tk.Label(root, text="Test"  # parenthese manquante
+\end{verbatim}
+\end{tcolorbox}
+
+La console affichera quelque chose comme :
+\begin{tcolorbox}[colback=red!5, colframe=red!50]
+\texttt{\textcolor{red}{Erreur d'exécution: SyntaxError: '(' was never closed}}
+\end{tcolorbox}
+
+% =========================================================================
+\section{Utiliser les Leçons}
+% =========================================================================
+
+TkLearn Studio contient \textbf{7 leçons prêtes à l'emploi} pour vous aider à apprendre les différents widgets Tkinter.
+
+\subsection{Comment charger une leçon}
+
+\begin{enumerate}
+    \item Cliquez sur le bouton \textbf{Le\c{c}ons} dans la barre d'outils
+    \item Un menu popup apparaît avec la liste des leçons
+    \item Sélectionnez une leçon (par exemple \textit{``Canvas (dessin)''})
+    \item Le code de la leçon s'affiche dans l'éditeur
+    \item Appuyez sur \textbf{F5} pour voir le résultat
+\end{enumerate}
+
+\subsection{Liste des leçons disponibles}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lp{8cm}}
+\toprule
+\textbf{Leçon} & \textbf{Ce que vous apprendrez} \\
+\midrule
+\textbf{Labels} & Afficher du texte avec différentes polices, couleurs et bordures \\
+\textbf{Bouton simple} & Créer des boutons interactifs avec des fonctions callback \\
+\textbf{Champ de saisie} & Récupérer du texte saisi par l'utilisateur avec \texttt{.get()} \\
+\textbf{Placement grid} & Organiser les widgets en tableau avec \texttt{.grid(row, col)} \\
+\textbf{Canvas} & Dessiner des formes (rectangles, cercles, lignes, texte) \\
+\textbf{Listbox} & Créer une liste sélectionnable avec ajout et suppression \\
+\textbf{Événements} & Réagir au clavier et à la souris avec \texttt{.bind()} \\
+\bottomrule
+\end{tabular}
+\caption{Les 7 leçons interactives}
+\end{table}
+
+\begin{figure}[H]
+\centering
+% ======== REMPLACEZ PAR VOTRE CAPTURE D'ÉCRAN ========
+\fbox{\parbox{0.85\textwidth}{\centering\vspace{3cm}
+\textit{Insérez ici une capture d'une leçon en cours d'exécution}\\
+\texttt{screenshots/lecon\_canvas.png}
+\vspace{3cm}}}
+% \includegraphics[width=0.85\textwidth]{screenshots/lecon_canvas.png}
+\caption{Exemple : exécution de la leçon Canvas}
+\end{figure}
+
+% =========================================================================
+\section{Utiliser l'Intelligence Artificielle}
+% =========================================================================
+
+TkLearn Studio intègre une IA locale capable de vous aider de trois manières.
+
+\begin{tcolorbox}[colback=orange!5, colframe=orange!50, title=Prérequis]
+L'IA nécessite un serveur LLM local accessible (par exemple LM Studio) à l'adresse \texttt{http://172.20.10.5:1234}. Si le serveur n'est pas actif, les fonctions IA afficheront un message d'erreur.
+\end{tcolorbox}
+
+\subsection{G\'{e}n\'{e}rer du code avec l'IA}
+
+\begin{enumerate}
+    \item Cliquez sur le bouton \textbf{G\'{e}n\'{e}rer IA}
+    \item Une boîte de dialogue apparaît
+    \item Décrivez ce que vous voulez créer, par exemple : \\
+    \textit{``Crée un bouton rouge qui change de couleur quand on clique''}
+    \item L'IA génère le code et le place dans l'éditeur
+    \item Appuyez sur \textbf{F5} pour voir le résultat
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+% ======== REMPLACEZ PAR VOTRE CAPTURE D'ÉCRAN ========
+\fbox{\parbox{0.85\textwidth}{\centering\vspace{3cm}
+\textit{Insérez ici une capture de la génération IA}\\
+\texttt{screenshots/generer\_ia.png}
+\vspace{3cm}}}
+% \includegraphics[width=0.85\textwidth]{screenshots/generer_ia.png}
+\caption{Génération de code avec l'IA}
+\end{figure}
+
+\subsection{Corriger du code avec l'IA}
+
+Si votre code produit une erreur :
+\begin{enumerate}
+    \item Exécutez d'abord votre code avec \textbf{F5} (l'erreur apparaît en rouge dans la console)
+    \item Cliquez sur le bouton \textbf{Corriger IA}
+    \item L'IA analyse le code et l'erreur, puis propose une version corrigée
+    \item Chaque correction est annotée avec un commentaire \texttt{\# CORRIGÉ: ...} expliquant le problème
+\end{enumerate}
+
+\subsection{Expliquer du code avec l'IA}
+
+Pour comprendre un code existant :
+\begin{enumerate}
+    \item Assurez-vous que du code est présent dans l'éditeur
+    \item Cliquez sur le bouton \textbf{Expliquer IA}
+    \item Une \textbf{fenêtre dédiée} s'ouvre avec l'explication détaillée, ligne par ligne
+    \item Cliquez sur \textbf{Fermer} quand vous avez terminé la lecture
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+% ======== REMPLACEZ PAR VOTRE CAPTURE D'ÉCRAN ========
+\fbox{\parbox{0.85\textwidth}{\centering\vspace{3cm}
+\textit{Insérez ici une capture de la fenêtre d'explication IA}\\
+\texttt{screenshots/explication\_ia.png}
+\vspace{3cm}}}
+% \includegraphics[width=0.85\textwidth]{screenshots/explication_ia.png}
+\caption{Fenêtre d'explication IA}
+\end{figure}
+
+% =========================================================================
+\section{Gérer les Fichiers}
+% =========================================================================
+
+\subsection{Sauvegarder votre travail}
+\begin{enumerate}
+    \item Cliquez sur \textbf{Sauvegarder} ou appuyez sur \textbf{Ctrl+S}
+    \item Choisissez un emplacement et un nom de fichier (\texttt{.py})
+    \item La console confirme : \textcolor{green}{\texttt{Fichier sauvegardé : ...}}
+\end{enumerate}
+
+\subsection{Ouvrir un fichier existant}
+\begin{enumerate}
+    \item Menu \textbf{Fichier $\rightarrow$ Ouvrir} (ou \textbf{Ctrl+O})
+    \item Sélectionnez un fichier \texttt{.py}
+    \item Le contenu s'affiche dans l'éditeur
+\end{enumerate}
+
+\subsection{Nouveau fichier}
+\begin{enumerate}
+    \item Menu \textbf{Fichier $\rightarrow$ Nouveau} (ou \textbf{Ctrl+N})
+    \item L'éditeur, la prévisualisation et la console sont vidés
+\end{enumerate}
+
+% =========================================================================
+\section{Personnaliser l'Apparence}
+% =========================================================================
+
+\subsection{Thème Sombre / Clair}
+
+Cliquez sur le bouton \textbf{Th\`{e}me} dans la barre d'outils pour basculer entre le mode sombre et le mode clair. Ce changement affecte toute l'interface :
+
+\begin{figure}[H]
+\centering
+% ======== REMPLACEZ PAR VOS CAPTURES D'ÉCRAN ========
+\fbox{\parbox{0.4\textwidth}{\centering\vspace{2cm}
+\textit{Mode sombre}\\
+\texttt{screenshots/theme\_dark.png}
+\vspace{2cm}}}
+\hspace{0.5cm}
+\fbox{\parbox{0.4\textwidth}{\centering\vspace{2cm}
+\textit{Mode clair}\\
+\texttt{screenshots/theme\_light.png}
+\vspace{2cm}}}
+% \includegraphics[width=0.45\textwidth]{screenshots/theme_dark.png}
+% \includegraphics[width=0.45\textwidth]{screenshots/theme_light.png}
+\caption{Comparaison thème sombre et thème clair}
+\end{figure}
+
+\subsection{Sélecteur de Couleurs}
+
+Menu \textbf{Outils $\rightarrow$ S\'{e}lecteur de couleurs} ouvre une palette de couleurs syst\`{e}me. La couleur choisie (en format hexad\'{e}cimal) est affich\'{e}e dans la console, ce qui vous permet de l'utiliser dans votre code (par exemple \texttt{bg="\#ff5722"}).
+
+% =========================================================================
+\section{Raccourcis Clavier}
+% =========================================================================
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Raccourci} & \textbf{Action} \\
+\midrule
+\texttt{F5} & Exécuter le code \\
+\texttt{Ctrl+N} & Nouveau fichier \\
+\texttt{Ctrl+O} & Ouvrir un fichier \\
+\texttt{Ctrl+S} & Sauvegarder \\
+\texttt{Ctrl+Z} & Annuler \\
+\texttt{Ctrl+Y} & Rétablir \\
+\texttt{Ctrl+Q} & Quitter \\
+\bottomrule
+\end{tabular}
+\caption{Raccourcis clavier}
+\end{table}
+
+% =========================================================================
+\section{Règles Importantes pour Écrire du Code}
+% =========================================================================
+
+\begin{tcolorbox}[colback=yellow!5, colframe=orange!50, title=À retenir]
+Dans TkLearn Studio, votre code est exécuté dans un environnement spécial. Voici les règles à respecter :
+
+\begin{enumerate}
+    \item \textbf{Utilisez \texttt{root}} comme fenêtre parent :
+    \begin{verbatim}
+    tk.Label(root, text="Mon texte").pack()
+    \end{verbatim}
+    
+    \item \textbf{Ne faites PAS} \texttt{import tkinter as tk} — c'est déjà fait !
+    
+    \item \textbf{N'appelez JAMAIS} \texttt{root.mainloop()} — l'application s'en charge.
+    
+    \item \textbf{N'appelez PAS} \texttt{root.title()} — \texttt{root} est un Frame, pas une fenêtre.
+    
+    \item Utilisez \texttt{.pack()} ou \texttt{.grid()} pour rendre vos widgets visibles.
+\end{enumerate}
+\end{tcolorbox}
+
+% =========================================================================
+\section{Résolution de Problèmes}
+% =========================================================================
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{5cm}p{8cm}}
+\toprule
+\textbf{Problème} & \textbf{Solution} \\
+\midrule
+Rien ne s'affiche dans la prévisualisation & Vérifiez que vous utilisez \texttt{.pack()} ou \texttt{.grid()} sur vos widgets \\
+\midrule
+Erreur \texttt{NameError: name 'Canvas' is not defined} & Utilisez \texttt{tk.Canvas} au lieu de \texttt{Canvas} (idem pour tous les widgets) \\
+\midrule
+L'IA retourne un timeout & Le modèle LLM local met trop de temps. Essayez un prompt plus court \\
+\midrule
+L'IA ne répond pas & Vérifiez que le serveur LM Studio est lancé et accessible \\
+\midrule
+Les widgets se superposent & Ne mélangez pas \texttt{.pack()} et \texttt{.grid()} dans le même conteneur \\
+\bottomrule
+\end{tabular}
+\caption{Problèmes fréquents et solutions}
+\end{table}
+
+\end{document}

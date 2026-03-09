@@ -1,0 +1,9 @@
+# Requirements
+# TkLearn Studio utilise uniquement la bibliothèque standard Python.
+# Aucune dépendance externe n'est requise.
+#
+# Modules standard utilisés :
+#   - tkinter (interface graphique)
+#   - threading (exécution asynchrone pour l'IA)
+#   - urllib (requêtes HTTP vers le LLM local)
+#   - json, io, sys, os, re, traceback

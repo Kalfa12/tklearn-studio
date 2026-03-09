@@ -1,0 +1,449 @@
+\documentclass[12pt, a4paper]{article}
+
+% ====== Packages ======
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{tcolorbox}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{float}
+
+\geometry{margin=2.5cm}
+
+% ====== Style des listings ======
+\definecolor{codebg}{HTML}{1e1e1e}
+\definecolor{codefg}{HTML}{d4d4d4}
+\definecolor{keyword}{HTML}{569cd6}
+\definecolor{string}{HTML}{ce9178}
+\definecolor{comment}{HTML}{6a9955}
+
+\lstdefinestyle{pythonstyle}{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\small\color{codefg},
+    keywordstyle=\color{keyword}\bfseries,
+    stringstyle=\color{string},
+    commentstyle=\color{comment}\itshape,
+    language=Python,
+    breaklines=true,
+    frame=single,
+    rulecolor=\color{gray},
+    showstringspaces=false,
+    tabsize=4,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=8pt
+}
+
+\lstset{style=pythonstyle}
+
+% ====== En-tête ======
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\textit{TkLearn Studio — Rapport Technique}}
+\fancyhead[R]{\textit{Prototypage Digital}}
+\fancyfoot[C]{\thepage}
+
+% ====== Page de titre ======
+\title{
+    \vspace{-1cm}
+    \textbf{Rapport Technique} \\
+    \Large TkLearn Studio \\
+    \large Environnement d'apprentissage interactif pour Tkinter
+}
+\author{
+    Taha El Younsi \\
+    \small Module : Prototypage Digital \\
+    \small Pr. Brahim BAKKAS
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\newpage
+\tableofcontents
+\newpage
+
+% =========================================================================
+\section{Introduction}
+% =========================================================================
+
+\textbf{TkLearn Studio} est une application desktop développée intégralement en Python à l'aide de la bibliothèque standard \texttt{tkinter}. Elle offre un environnement de type \textit{bac à sable pédagogique} permettant aux étudiants d'écrire du code Python/Tkinter, de l'exécuter dynamiquement et d'observer le rendu visuel en temps réel.
+
+L'objectif principal est de passer du rôle de simple utilisateur de Tkinter à celui de \textbf{concepteur d'un outil pédagogique de développement}, en maîtrisant la séparation entre l'interface de contrôle, la zone de rendu et la console d'exécution.
+
+\subsection{Objectifs du projet}
+\begin{itemize}
+    \item Exécuter du code Tkinter \textit{à la volée} sans relancer manuellement le script
+    \item Afficher les erreurs de syntaxe de manière claire et non-bloquante
+    \item Proposer des leçons interactives intégrées
+    \item Intégrer une IA locale pour la génération, correction et explication de code
+\end{itemize}
+
+% =========================================================================
+\section{Architecture du Projet}
+% =========================================================================
+
+\subsection{Structure des répertoires}
+
+Le projet suit une architecture \textbf{modulaire} inspirée du pattern MVC (Modèle-Vue-Contrôleur), avec une séparation claire entre la couche visuelle (\texttt{ui/}) et la logique métier (\texttt{core/}).
+
+\begin{tcolorbox}[colback=gray!5, colframe=gray!50, title=Arborescence du projet]
+\begin{verbatim}
+tklearn_studio/
+├── main.py                  # Point d'entrée
+├── README.md
+├── requirements.txt
+├── assets/                  # Ressources visuelles
+├── lessons/                 # 7 leçons interactives
+│   ├── lesson_label.py
+│   ├── lesson_button.py
+│   ├── lesson_entry.py
+│   ├── lesson_grid.py
+│   ├── lesson_canvas.py
+│   ├── lesson_listbox.py
+│   └── lesson_events.py
+└── src/
+    ├── core/                # Logique métier
+    │   ├── executor.py
+    │   ├── file_manager.py
+    │   ├── lesson_loader.py
+    │   └── llm_client.py
+    ├── ui/                  # Interface graphique
+    │   ├── editor.py
+    │   ├── preview.py
+    │   ├── console.py
+    │   └── menus.py
+    └── utils/               # Utilitaires
+        ├── constants.py
+        └── helpers.py
+\end{verbatim}
+\end{tcolorbox}
+
+\subsection{Diagramme d'architecture}
+
+\begin{figure}[H]
+\centering
+\begin{tcolorbox}[colback=white, colframe=blue!50, width=0.9\textwidth]
+\begin{verbatim}
+    ┌─────────────────────────────────┐
+    │          main.py                │
+    │    (Orchestrateur principal)    │
+    └──────┬──────────────┬──────────┘
+           │              │
+    ┌──────▼──────┐ ┌─────▼──────────┐
+    │   src/ui/   │ │   src/core/    │
+    │  (Vue)      │ │  (Logique)     │
+    ├─────────────┤ ├────────────────┤
+    │ editor.py   │ │ executor.py    │
+    │ preview.py  │ │ file_manager.py│
+    │ console.py  │ │ lesson_loader  │
+    │ menus.py    │ │ llm_client.py  │
+    └─────────────┘ └────────────────┘
+\end{verbatim}
+\end{tcolorbox}
+\caption{Architecture modulaire de TkLearn Studio}
+\end{figure}
+
+% =========================================================================
+\section{Composants de l'Interface (\texttt{src/ui/})}
+% =========================================================================
+
+\subsection{\texttt{editor.py} — Éditeur de Code}
+
+L'éditeur est implémenté comme une classe \texttt{CodeEditor} héritant de \texttt{tk.Frame}. Il intègre :
+
+\begin{itemize}
+    \item Un widget \texttt{tk.Text} avec police monospace (\texttt{Courier}, 12pt)
+    \item Un système de \textbf{coloration syntaxique} basé sur des expressions régulières
+    \item Un \textbf{gutter de numéros de ligne} synchronisé avec le défilement
+    \item Le support du \textbf{thème sombre/clair}
+\end{itemize}
+
+\subsubsection{Coloration syntaxique}
+
+La coloration syntaxique utilise le module \texttt{re} pour identifier et appliquer des \textit{tags} Tkinter aux différentes catégories lexicales :
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Catégorie} & \textbf{Couleur (sombre)} & \textbf{Expression régulière} \\
+\midrule
+Mots-clés & \textcolor[HTML]{569cd6}{\texttt{\#569cd6}} & \verb!\b(def|class|if|...)\b! \\
+Builtins & \textcolor[HTML]{dcdcaa}{\texttt{\#dcdcaa}} & \verb!\b(print|range|len|...)\b! \\
+Chaînes & \textcolor[HTML]{ce9178}{\texttt{\#ce9178}} & \verb!"..." ou '...'! \\
+Commentaires & \textcolor[HTML]{6a9955}{\texttt{\#6a9955}} & \verb!#[^\n]*! \\
+Nombres & \textcolor[HTML]{b5cea8}{\texttt{\#b5cea8}} & \verb!\b\d+\.?\d*\b! \\
+Décorateurs & \textcolor[HTML]{c586c0}{\texttt{\#c586c0}} & \verb!@\w+! \\
+\bottomrule
+\end{tabular}
+\caption{Catégories de coloration syntaxique}
+\end{table}
+
+\subsubsection{Implémentation technique}
+
+\begin{lstlisting}
+def _highlight_syntax(self):
+    content = self.text_area.get("1.0", tk.END)
+    for tag in ("keyword", "builtin", "string", "comment", "number", "decorator"):
+        self.text_area.tag_remove(tag, "1.0", tk.END)
+    # Application sequentielle des patterns regex
+    for word in KEYWORDS:
+        for match in re.finditer(r'\b' + word + r'\b', content):
+            self._apply_tag("keyword", match)
+\end{lstlisting}
+
+\subsection{\texttt{preview.py} — Zone de Prévisualisation}
+
+La zone de prévisualisation est un \texttt{tk.Frame} minimaliste qui sert de conteneur \texttt{root} pour le code exécuté. Sa méthode \texttt{clear()} détruit tous les widgets enfants avant chaque nouvelle exécution.
+
+\subsection{\texttt{console.py} — Console Interne}
+
+La console utilise un \texttt{tk.Text} en mode \texttt{state="disabled"} avec trois tags de couleur :
+\begin{itemize}
+    \item \textcolor{red}{\textbf{error}} — Pour les tracebacks Python
+    \item \textcolor{green}{\textbf{success}} — Pour les messages de succès
+    \item \textcolor{blue}{\textbf{info}} — Pour les messages informatifs
+\end{itemize}
+
+Elle expose aussi une méthode \texttt{get\_last\_error()} qui permet au système de correction IA de récupérer la dernière erreur affichée.
+
+\subsection{\texttt{menus.py} — Barre de Menus}
+
+La barre de menus est construite via la fonction \texttt{create\_menus(app)} qui crée 7 menus :
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Menu} & \textbf{Options} \\
+\midrule
+Fichier & Nouveau, Ouvrir, Enregistrer, Quitter \\
+Édition & Annuler (Ctrl+Z), Rétablir (Ctrl+Y) \\
+Leçons & 7 leçons interactives \\
+Exécution & Lancer (F5), Réinitialiser l'aperçu \\
+IA & Générer, Corriger, Expliquer \\
+Outils & Sélecteur de couleurs, Thème \\
+Aide & À propos \\
+\bottomrule
+\end{tabular}
+\caption{Structure des menus}
+\end{table}
+
+% =========================================================================
+\section{Logique Métier (\texttt{src/core/})}
+% =========================================================================
+
+\subsection{\texttt{executor.py} — Moteur d'Exécution Dynamique}
+
+C'est le composant \textbf{le plus critique} de l'application. Il exécute le code saisi par l'étudiant grâce à la fonction native Python \texttt{exec()}.
+
+\subsubsection{Mécanisme d'exécution}
+
+\begin{lstlisting}
+def execute_code(self, code_str):
+    self.console_area.clear()
+    self.preview_area.clear()
+    
+    # Redirection de stdout/stderr
+    old_stdout, old_stderr = sys.stdout, sys.stderr
+    redirected_output = io.StringIO()
+    sys.stdout = redirected_output
+    sys.stderr = redirected_output
+    
+    try:
+        globals_dict = {"root": self.preview_area, "tk": tk}
+        exec(code_str, globals_dict, globals_dict)
+        self.console_area.append_message(
+            "Execution terminee avec succes.", "success")
+    except Exception as e:
+        err = traceback.format_exc()
+        self.console_area.append_message(
+            f"Erreur d'execution:\n{err}", "error")
+    finally:
+        sys.stdout = old_stdout
+        sys.stderr = old_stderr
+\end{lstlisting}
+
+\subsubsection{Points techniques clés}
+
+\begin{enumerate}
+    \item \textbf{Injection de contexte} : La variable \texttt{root} est mappée vers la zone de prévisualisation (\texttt{tk.Frame}), et non vers la fenêtre principale \texttt{tk.Tk()}. Cela isole le code de l'étudiant du reste de l'application.
+    \item \textbf{Redirection de \texttt{stdout}} : Les appels à \texttt{print()} sont capturés via \texttt{io.StringIO()} et redirigés vers la console interne.
+    \item \textbf{Gestion des erreurs} : Le bloc \texttt{try/except} avec \texttt{traceback.format\_exc()} intercepte toutes les exceptions et les affiche proprement sans faire crasher l'application.
+\end{enumerate}
+
+\begin{tcolorbox}[colback=yellow!5, colframe=orange!50, title=Point de vigilance]
+La fonction \texttt{exec()} exécute du texte comme du code Python. Pour ce projet local et pédagogique, cette approche est acceptable. En production, l'exécution dynamique devrait être beaucoup mieux sécurisée (sandboxing, limitations d'accès, etc.).
+\end{tcolorbox}
+
+\subsection{\texttt{file\_manager.py} — Gestion des Fichiers}
+
+Utilise les dialogues natifs Tkinter (\texttt{askopenfilename}, \texttt{asksaveasfilename}) pour l'ouverture et la sauvegarde de scripts \texttt{.py}.
+
+\subsection{\texttt{lesson\_loader.py} — Chargement des Leçons}
+
+Charge les fichiers Python depuis le répertoire \texttt{lessons/} et insère leur contenu dans l'éditeur via \texttt{editor.set\_code()}.
+
+\subsection{\texttt{llm\_client.py} — Client LLM Local}
+
+\subsubsection{Architecture de communication}
+
+Le client communique avec un serveur LLM local (LM Studio) via l'API OpenAI-compatible :
+
+\begin{itemize}
+    \item \textbf{Endpoint} : \texttt{http://172.20.10.5:1234/v1/chat/completions}
+    \item \textbf{Modèle} : \texttt{qwen2.5-7b-instruct-mlx}
+    \item \textbf{Protocole} : HTTP POST avec payload JSON
+    \item \textbf{Timeout} : 120 secondes
+\end{itemize}
+
+\subsubsection{Prompt système}
+
+Le prompt système impose des règles strictes au modèle pour garantir la compatibilité avec l'environnement \texttt{exec()} :
+
+\begin{enumerate}
+    \item Fournir uniquement du code Python (pas de blocs markdown)
+    \item Ne pas importer \texttt{tkinter} (déjà disponible)
+    \item Utiliser \texttt{root} comme parent (injecté par le moteur)
+    \item Ne jamais appeler \texttt{root.mainloop()}
+\end{enumerate}
+
+\subsubsection{Deux modes d'utilisation}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Méthode} & \textbf{Rôle} & \textbf{Température} \\
+\midrule
+\texttt{generate\_code()} & Génération de code Tkinter & 0.2 \\
+\texttt{explain\_code()} & Explication pédagogique & 0.3 \\
+\bottomrule
+\end{tabular}
+\caption{Modes du client LLM}
+\end{table}
+
+\subsubsection{Traitement asynchrone}
+
+Pour éviter le gel de l'interface pendant la génération, les appels LLM sont exécutés dans un \texttt{threading.Thread} séparé. Le résultat est renvoyé au thread principal via \texttt{root.after(0, callback)} :
+
+\begin{lstlisting}
+def ask_llm(self):
+    prompt = simpledialog.askstring(...)
+    threading.Thread(
+        target=self._fetch_llm_response,
+        args=(prompt,), daemon=True
+    ).start()
+
+def _fetch_llm_response(self, prompt):
+    try:
+        code = self.llm_client.generate_code(prompt)
+        self.root.after(0, self._on_llm_success, code)
+    except Exception as e:
+        self.root.after(0, self._on_llm_error, str(e))
+\end{lstlisting}
+
+% =========================================================================
+\section{Point d'Entrée (\texttt{main.py})}
+% =========================================================================
+
+Le fichier \texttt{main.py} contient la classe \texttt{TkLearnStudio} qui orchestre l'ensemble de l'application. Elle :
+
+\begin{enumerate}
+    \item Crée la fenêtre principale \texttt{tk.Tk()} de dimensions $1100 \times 750$
+    \item Assemble les composants UI dans des \texttt{PanedWindow} redimensionnables
+    \item Instancie les objets \texttt{Executor}, \texttt{FileManager}, \texttt{LessonLoader}, \texttt{LLMClient}
+    \item Configure les raccourcis clavier globaux (F5, Ctrl+S, Ctrl+Z, etc.)
+    \item Gère le basculement de thème sombre/clair
+\end{enumerate}
+
+% =========================================================================
+\section{Fonctionnalités Avancées}
+% =========================================================================
+
+\subsection{Thème Sombre / Clair}
+
+Le basculement de thème modifie dynamiquement les propriétés visuelles de tous les composants (éditeur, console, barre d'outils, barre de statut) via les méthodes \texttt{toggle\_theme()} de chaque composant.
+
+\subsection{Barre de Statut}
+
+Un \texttt{tk.Label} en bas de la fenêtre affiche en temps réel la position du curseur (ligne et colonne) grâce à un callback enregistré sur les événements \texttt{\textless KeyRelease\textgreater} et \texttt{\textless ButtonRelease-1\textgreater}.
+
+\subsection{Correction IA avec Annotations}
+
+Lorsqu'une erreur est détectée dans la console, le bouton \textbf{Corriger IA} envoie le code et l'erreur au LLM avec l'instruction d'ajouter des commentaires \texttt{\# CORRIGÉ: ...} expliquant chaque modification.
+
+\subsection{Explication IA dans une Fenêtre Dédiée}
+
+Les explications IA sont affichées dans une fenêtre \texttt{Toplevel} séparée avec un fond sombre, un texte scrollable, et un bouton de fermeture, plutôt que dans la console étroite.
+
+% =========================================================================
+\section{Leçons Intégrées}
+% =========================================================================
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lll}
+\toprule
+\textbf{Fichier} & \textbf{Thème} & \textbf{Concepts abordés} \\
+\midrule
+\texttt{lesson\_label.py} & Labels & Polices, couleurs, reliefs \\
+\texttt{lesson\_button.py} & Boutons & \texttt{command}, callbacks, lambda \\
+\texttt{lesson\_entry.py} & Champs de saisie & \texttt{.get()}, validation \\
+\texttt{lesson\_grid.py} & Placement Grid & \texttt{.grid(row, column)} \\
+\texttt{lesson\_canvas.py} & Canvas & Formes, lignes, texte \\
+\texttt{lesson\_listbox.py} & Listbox & Sélection, suppression \\
+\texttt{lesson\_events.py} & Événements & \texttt{\textless Enter\textgreater}, \texttt{\textless KeyPress\textgreater}, \texttt{\textless Button-1\textgreater} \\
+\bottomrule
+\end{tabular}
+\caption{Tableau récapitulatif des leçons}
+\end{table}
+
+% =========================================================================
+\section{Technologies Utilisées}
+% =========================================================================
+
+\begin{table}[H]
+\centering
+\begin{tabular}{ll}
+\toprule
+\textbf{Composant} & \textbf{Technologie} \\
+\midrule
+Langage & Python 3.x \\
+Interface & \texttt{tkinter} (bibliothèque standard) \\
+Exécution dynamique & \texttt{exec()}, \texttt{io.StringIO}, \texttt{traceback} \\
+IA locale & LM Studio + Qwen 2.5 7B (API OpenAI-compatible) \\
+Communication HTTP & \texttt{urllib.request} \\
+Concurrence & \texttt{threading.Thread} \\
+Coloration syntaxique & \texttt{re} (expressions régulières) \\
+\bottomrule
+\end{tabular}
+\caption{Stack technologique}
+\end{table}
+
+% =========================================================================
+\section{Conclusion}
+% =========================================================================
+
+TkLearn Studio répond aux cinq critères de validation du cahier des charges :
+\begin{enumerate}
+    \item Le bouton \textbf{Exécuter} met à jour l'aperçu sans faire planter l'application principale
+    \item Les erreurs de syntaxe Python sont affichées proprement dans la console interne
+    \item L'interface est \textbf{responsive} grâce aux \texttt{PanedWindow} redimensionnables
+    \item \textbf{Sept leçons interactives} sont intégrées (au-delà des trois requises)
+    \item L'organisation du projet est claire et structurée (architecture MVC)
+\end{enumerate}
+
+Au-delà du cahier des charges, le projet intègre des fonctionnalités avancées : coloration syntaxique, thème sombre/clair, et surtout une \textbf{intégration IA locale} permettant la génération, correction et explication automatique de code Tkinter.
+
+\end{document}
